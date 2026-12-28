@@ -1,9 +1,20 @@
-import { registerUser } from "../services/auth.service.js";
+import { registerUser, loginUser } from "../services/auth.service.js";
+import { clearTokenCookie, setTokenCookie } from "../utils/token.js";
 
-const signUp = async(req, res) =>{
+export const signUp = async(req, res) =>{
     const user = await registerUser(req.body);
 
-    res.status(201).json({ success: true, user })
+    res.status(201).json({ success: true, message:"Sign Up Successful", user })
 };
 
-export { signUp };
+export const login = async(req, res) =>{
+    const user = await loginUser(req.body);
+
+    setTokenCookie(res, user.id);
+    res.status(200).json({ success: true, message:"Login Successful", user })
+};
+
+export const logout = async(req, res)=>{
+    clearTokenCookie(res);
+    res.status(200).json({ success: true, message: "Logged out" });
+}

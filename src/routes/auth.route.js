@@ -1,10 +1,16 @@
 import express from "express";
-import { signUp } from "../controllers/auth.controller.js";
+import { auth } from "../middlewares/auth.js";
+import { login, signUp, logout } from "../controllers/auth.controller.js";
 import validate from "../middlewares/validate.js"
-import { signupSchema } from "../validators/auth.validator.js";
+import { loginSchema, signupSchema } from "../validators/auth.validator.js";
 
-const authRouter = express.Router();
+const authRoutes = express.Router();
 
-authRouter.post("/signup",validate(signupSchema),signUp)
+authRoutes.post("/signup",validate(signupSchema),signUp);
+authRoutes.post("/login",validate(loginSchema),login);
+authRoutes.post("/logout",logout);
+authRoutes.get("/me", auth, (req, res) => {
+  res.json({ success: true, user: req.user });
+});
 
-export default authRouter;
+export default authRoutes;

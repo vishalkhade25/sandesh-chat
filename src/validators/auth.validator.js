@@ -7,3 +7,8 @@ export const signupSchema = z.object({
     phoneNumber : z.string().regex(/^\+91[6-9]\d{9}$/, "Enter a valid number like +919876543210"),
     password : z.string().min(8,"Password must contain atleast 8 characters").max(64,"Password is too long")
 });
+
+export const loginSchema = z.object({
+    email: z.string().toLowerCase().trim().pipe(z.email("Enter a valid email")),
+    password : z.string().min(8,"Password must contain atleast 8 characters").max(64,"Password is too long")
+});

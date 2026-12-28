@@ -1,11 +1,13 @@
 import express from "express";
+import cookieParser from "cookie-parser"
 import notFound from "./middlewares/notFound.js";
-import authRouter from "./routes/auth.route.js";
+import authRoutes from "./routes/auth.route.js";
 import errorHandler from "./middlewares/errorHandler.js";
 const app = express();
 
 app.use(express.json());
-app.use("/api/auth", authRouter);
+app.use(cookieParser());
+app.use("/api/auth", authRoutes);
 app.use(notFound)
 app.use(errorHandler)
 

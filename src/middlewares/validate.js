@@ -6,7 +6,7 @@ const validate = (schema) => (req,res,next) => {
         return next(new AppError(result.error.issues[0].message,400))
     };
     req.body = result.data;
-    next()
+    next();
 }
 
 export default validate;
