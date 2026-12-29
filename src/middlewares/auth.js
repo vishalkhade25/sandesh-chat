@@ -10,7 +10,7 @@ export const auth = (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.body = decoded;
+        req.userId = decoded.userId;
     } catch(error){
         console.log(error);
         
