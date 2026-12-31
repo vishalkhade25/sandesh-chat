@@ -11,6 +11,7 @@ import {
   check,
   uniqueIndex,
   index,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
@@ -78,5 +79,56 @@ export const connectionRequests = pgTable(
       sql`GREATEST(${t.senderId},${t.receiverId})`,
     ),
     index("receiver_idx").on(t.receiverId),
+  ],
+);
+
+export const conversationType = pgEnum("conversation_type", [
+  "group",
+  "direct",
+]);
+
+export const conversationsTable = pgTable("conversations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  type: conversationType("type").notNull().default("direct"),
+  directKey: varchar("direct_key").unique(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const conversationMemberTable = pgTable(
+  "conversation_members",
+  {
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversationsTable.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.userId] }),
+    index("my_chats").on(t.userId),
+  ],
+);
+
+export const messagesTable = pgTable(
+  "messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversationsTable.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => usersTable.id, {onDelete: "cascade"}),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at",{ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("message_conversation_created").on(t.conversationId,t.createdAt)
   ],
 );
